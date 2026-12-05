@@ -7,6 +7,7 @@ import cookieParser from "cookie-parser";
 import config from "./config/env.js";
 import authRoutes from "./routes/auth.routes.js";
 import ticketRoutes from "./routes/ticket.routes.js";
+import adminRoutes from "./routes/admin.routes.js";
 import {
     notFound,
     errorHandler
@@ -37,6 +38,7 @@ app.get("/api/health", (req, res) => {
 // API routes
 app.use("/api/auth", authRoutes);
 app.use("/api/tickets", ticketRoutes);
+app.use("/api/admin", adminRoutes);
 
 // Error handling
 app.use(notFound);
