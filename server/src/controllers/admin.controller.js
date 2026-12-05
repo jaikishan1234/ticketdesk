@@ -3,6 +3,7 @@ import Ticket from "../models/ticket.model.js";
 export const getAllTickets = async (req, res, next) => {
     try {
         const { status, priority, search } = req.query;
+        const trimmedSearch = search?.trim();
         const filter = {};
 
         if (status) {
@@ -13,8 +14,8 @@ export const getAllTickets = async (req, res, next) => {
             filter.priority = priority;
         }
 
-        if (search) {
-            const escapedSearch = search.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+        if (trimmedSearch) {
+            const escapedSearch = trimmedSearch.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
             filter.title = { $regex: escapedSearch, $options: "i" };
         }
 
