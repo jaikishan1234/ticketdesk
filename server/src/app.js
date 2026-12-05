@@ -5,6 +5,7 @@ import morgan from "morgan";
 import cookieParser from "cookie-parser";
 
 import config from "./config/env.js";
+import authRoutes from "./routes/auth.routes.js";
 import {
     notFound,
     errorHandler
@@ -32,7 +33,8 @@ app.get("/api/health", (req, res) => {
     });
 });
 
-// API routes will be registered here
+// API routes
+app.use("/api/auth", authRoutes);
 
 // Error handling
 app.use(notFound);
