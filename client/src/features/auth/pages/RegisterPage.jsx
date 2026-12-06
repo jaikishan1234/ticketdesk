@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { Loader2 } from 'lucide-react'
 import AuthLayout from '../components/AuthLayout.jsx'
 import PasswordInput from '../components/PasswordInput.jsx'
@@ -14,6 +14,7 @@ const fieldClass = (hasError) =>
 
 const RegisterPage = () => {
   const { register } = useAuth()
+  const navigate = useNavigate()
   const [form, setForm] = useState({
     name: '',
     email: '',
@@ -22,7 +23,6 @@ const RegisterPage = () => {
   })
   const [errors, setErrors] = useState({})
   const [apiError, setApiError] = useState('')
-  const [status, setStatus] = useState('')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const isSubmittingRef = useRef(false)
 
@@ -32,7 +32,6 @@ const RegisterPage = () => {
     setForm((current) => ({ ...current, [name]: value }))
     setErrors((current) => ({ ...current, [name]: undefined }))
     setApiError('')
-    setStatus('')
   }
 
   const validate = () => {
@@ -78,7 +77,6 @@ const RegisterPage = () => {
 
     const nextErrors = validate()
     setErrors(nextErrors)
-    setStatus('')
 
     if (Object.keys(nextErrors).length > 0) {
       return
@@ -94,7 +92,10 @@ const RegisterPage = () => {
         email: form.email.trim(),
         password: form.password,
       })
-      setStatus('Account created successfully. You can now sign in.')
+      navigate('/login', {
+        replace: true,
+        state: { message: 'Account created successfully. You can now sign in.' },
+      })
     } catch (error) {
       const data = error.response?.data
 
@@ -132,15 +133,6 @@ const RegisterPage = () => {
           className="mt-6 rounded-xl border border-[#F4C7C3] bg-[#FEF3F2] px-4 py-3 text-sm font-medium text-[#B42318]"
         >
           {apiError}
-        </div>
-      ) : null}
-
-      {status ? (
-        <div
-          role="status"
-          className="mt-6 rounded-xl border border-[#ABEFC6] bg-[#ECFDF3] px-4 py-3 text-sm font-medium text-[#067647]"
-        >
-          {status}
         </div>
       ) : null}
 

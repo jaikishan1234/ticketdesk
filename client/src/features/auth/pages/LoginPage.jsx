@@ -1,8 +1,9 @@
 import { useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { Loader2 } from 'lucide-react'
 import AuthLayout from '../components/AuthLayout.jsx'
 import PasswordInput from '../components/PasswordInput.jsx'
+import { getRoleHomePath } from '../auth.redirects.js'
 import { useAuth } from '../hooks/useAuth.js'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -14,10 +15,12 @@ const fieldClass = (hasError) =>
 
 const LoginPage = () => {
   const { login } = useAuth()
+  const navigate = useNavigate()
+  const location = useLocation()
   const [form, setForm] = useState({ email: '', password: '' })
   const [errors, setErrors] = useState({})
   const [apiError, setApiError] = useState('')
-  const [status, setStatus] = useState('')
+  const [status, setStatus] = useState(location.state?.message ?? '')
   const [isSubmitting, setIsSubmitting] = useState(false)
   const isSubmittingRef = useRef(false)
 
@@ -67,8 +70,8 @@ const LoginPage = () => {
     setIsSubmitting(true)
 
     try {
-      await login({ email: form.email.trim(), password: form.password })
-      setStatus('Signed in successfully.')
+      const response = await login({ email: form.email.trim(), password: form.password })
+      navigate(getRoleHomePath(response.user.role), { replace: true })
     } catch (error) {
       const data = error.response?.data
 
