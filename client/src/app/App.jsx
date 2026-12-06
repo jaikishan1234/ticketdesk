@@ -1,8 +1,16 @@
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import LoginPage from '../features/auth/pages/LoginPage.jsx'
+import RegisterPage from '../features/auth/pages/RegisterPage.jsx'
+
 function App() {
   return (
-    <main className="flex min-h-screen items-center justify-center bg-slate-100">
-      <h1 className="text-4xl font-bold text-slate-900">TicketDesk</h1>
-    </main>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/login" element={<LoginPage />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="*" element={<Navigate to="/login" replace />} />
+      </Routes>
+    </BrowserRouter>
   )
 }
 
