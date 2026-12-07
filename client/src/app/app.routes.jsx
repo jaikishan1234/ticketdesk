@@ -7,6 +7,7 @@ import LoginPage from '../features/auth/pages/LoginPage.jsx'
 import RegisterPage from '../features/auth/pages/RegisterPage.jsx'
 import AdminTicketsPage from '../features/admin/pages/AdminTicketsPage.jsx'
 import TicketsPage from '../features/tickets/pages/TicketsPage.jsx'
+import DashboardLayout from '../shared/components/DashboardLayout.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
 
 const HomeRedirect = () => {
@@ -29,11 +30,15 @@ export const AppRoutes = () => (
     </Route>
 
     <Route element={<ProtectedRoute role="user" />}>
-      <Route path="/tickets" element={<TicketsPage />} />
+      <Route element={<DashboardLayout />}>
+        <Route path="/tickets" element={<TicketsPage />} />
+      </Route>
     </Route>
 
     <Route element={<ProtectedRoute role="admin" />}>
-      <Route path="/admin/tickets" element={<AdminTicketsPage />} />
+      <Route element={<DashboardLayout />}>
+        <Route path="/admin/tickets" element={<AdminTicketsPage />} />
+      </Route>
     </Route>
 
     <Route path="*" element={<NotFoundPage />} />

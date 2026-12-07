@@ -69,3 +69,6 @@ uploads/
 # Package manager cache
 .npm/
 .pnpm-store/
+
+# Local design references
+/design/
