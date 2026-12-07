@@ -6,6 +6,9 @@ import { useAuth } from '../features/auth/hooks/useAuth.js'
 import LoginPage from '../features/auth/pages/LoginPage.jsx'
 import RegisterPage from '../features/auth/pages/RegisterPage.jsx'
 import AdminTicketsPage from '../features/admin/pages/AdminTicketsPage.jsx'
+import CreateTicketPage from '../features/tickets/pages/CreateTicketPage.jsx'
+import EditTicketPage from '../features/tickets/pages/EditTicketPage.jsx'
+import TicketDetailsPage from '../features/tickets/pages/TicketDetailsPage.jsx'
 import TicketsPage from '../features/tickets/pages/TicketsPage.jsx'
 import DashboardLayout from '../shared/components/DashboardLayout.jsx'
 import NotFoundPage from './pages/NotFoundPage.jsx'
@@ -32,6 +35,9 @@ export const AppRoutes = () => (
     <Route element={<ProtectedRoute role="user" />}>
       <Route element={<DashboardLayout />}>
         <Route path="/tickets" element={<TicketsPage />} />
+        <Route path="/tickets/new" element={<CreateTicketPage />} />
+        <Route path="/tickets/:id" element={<TicketDetailsPage />} />
+        <Route path="/tickets/:id/edit" element={<EditTicketPage />} />
       </Route>
     </Route>
 

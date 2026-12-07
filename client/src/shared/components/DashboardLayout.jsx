@@ -14,6 +14,26 @@ const ROLE_LABELS = {
   admin: 'Administrator',
 }
 
+const getPageTitle = (pathname) => {
+  if (pathname === '/tickets') {
+    return 'My Tickets'
+  }
+
+  if (pathname === '/tickets/new') {
+    return 'Create Ticket'
+  }
+
+  if (pathname.startsWith('/tickets/')) {
+    return pathname.endsWith('/edit') ? 'Edit Ticket' : 'Ticket Details'
+  }
+
+  if (pathname === '/admin/tickets') {
+    return 'All Tickets'
+  }
+
+  return 'Dashboard'
+}
+
 const getInitials = (name) => {
   const initials = (name ?? '')
     .trim()
@@ -27,10 +47,10 @@ const getInitials = (name) => {
 }
 
 const navLinkClass = ({ isActive }) =>
-  `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#FFC93C] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1F1B16] ${
+  `flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-semibold transition focus-visible:outline-none focus-visible:ring-2 ${
     isActive
-      ? 'bg-[#FFC93C] text-[#1F1B16]'
-      : 'text-[#D8D1C4] hover:bg-white/10 hover:text-white'
+      ? 'bg-[#FFC93C] text-[#1F1B16] focus-visible:ring-[#1F1B16]'
+      : 'text-[#D8D1C4] hover:bg-white/10 hover:text-white focus-visible:ring-[#FFC93C] focus-visible:ring-offset-2 focus-visible:ring-offset-[#1F1B16]'
   }`
 
 const DashboardLayout = () => {
@@ -39,7 +59,7 @@ const DashboardLayout = () => {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false)
 
   const navigation = ROLE_NAVIGATION[user?.role] ?? []
-  const pageTitle = navigation.find((item) => item.to === pathname)?.label ?? 'Dashboard'
+  const pageTitle = getPageTitle(pathname)
   const roleLabel = ROLE_LABELS[user?.role] ?? 'User'
   const homePath = navigation[0]?.to ?? '/'
 
@@ -114,8 +134,8 @@ const DashboardLayout = () => {
           </ul>
         </nav>
 
-        <div className="border-t border-white/10 px-5 py-5">
-          <div className="flex items-center gap-3">
+        <div className="px-4 py-4">
+          <div className="flex items-center gap-3 px-2 pb-3">
             <span
               className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFF4DC] text-sm font-bold text-[#1F1B16]"
               aria-hidden="true"
@@ -127,8 +147,8 @@ const DashboardLayout = () => {
               <p className="truncate text-xs text-[#B7AE9C]">{user?.email}</p>
             </div>
           </div>
-          <div className="mt-4">
-            <LogoutButton />
+          <div className="border-t border-white/10 pt-2">
+            <LogoutButton variant="sidebar" />
           </div>
         </div>
       </aside>
@@ -182,7 +202,7 @@ const DashboardLayout = () => {
         </header>
 
         <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
-          <div className="mx-auto w-full max-w-6xl">
+          <div className="mx-auto w-full max-w-7xl">
             <Outlet />
           </div>
         </main>
