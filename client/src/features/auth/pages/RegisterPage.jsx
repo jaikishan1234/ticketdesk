@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
+import toast from 'react-hot-toast'
 import { Loader2 } from 'lucide-react'
 import AuthLayout from '../components/AuthLayout.jsx'
 import PasswordInput from '../components/PasswordInput.jsx'
@@ -92,10 +93,8 @@ const RegisterPage = () => {
         email: form.email.trim(),
         password: form.password,
       })
-      navigate('/login', {
-        replace: true,
-        state: { message: 'Account created successfully. You can now sign in.' },
-      })
+      toast.success('Account created successfully. You can now sign in.')
+      navigate('/login', { replace: true })
     } catch (error) {
       const data = error.response?.data
 

@@ -5,7 +5,7 @@ const SUMMARY_STYLES = [
   { label: 'Resolved', status: 'Resolved', dotClassName: 'bg-[#067647]' },
 ]
 
-const TicketSummaryCards = ({ tickets }) => {
+const TicketSummaryCards = ({ tickets, isLoading = false, isUnavailable = false }) => {
   const summaries = SUMMARY_STYLES.map(({ label, status, dotClassName }) => ({
     label,
     dotClassName,
@@ -27,9 +27,23 @@ const TicketSummaryCards = ({ tickets }) => {
               {label}
             </p>
           </div>
-          <p className="mt-2 text-2xl font-extrabold tracking-tight text-[#1F1B16]">
-            {count}
-          </p>
+          <div className="mt-2 flex h-8 items-center text-2xl font-extrabold tracking-tight text-[#1F1B16]">
+            {isLoading ? (
+              <>
+                <span
+                  className="h-6 w-12 animate-pulse rounded-md bg-[#F1E9D8]"
+                  aria-hidden="true"
+                />
+                <span className="sr-only">Loading {label}</span>
+              </>
+            ) : isUnavailable ? (
+              <span title="Not available" aria-label="Not available">
+                —
+              </span>
+            ) : (
+              <span>{count}</span>
+            )}
+          </div>
         </div>
       ))}
     </div>

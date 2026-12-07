@@ -1,7 +1,5 @@
-import { useState } from 'react'
-import { Link, useLocation, useParams } from 'react-router-dom'
+import { Link, useParams } from 'react-router-dom'
 import { ArrowLeft, Loader2, Pencil, Ticket as TicketIcon } from 'lucide-react'
-import Alert from '../../../shared/components/Alert.jsx'
 import TicketPriorityBadge from '../components/TicketPriorityBadge.jsx'
 import TicketStatusBadge from '../components/TicketStatusBadge.jsx'
 import { useTicket } from '../hooks/useTicket.js'
@@ -10,8 +8,6 @@ import { formatTicketDateTime } from '../ticket.helpers.js'
 const TicketDetailsPage = () => {
   const { id } = useParams()
   const { ticket, isLoading, error, refetch } = useTicket(id)
-  const location = useLocation()
-  const [successMessage] = useState(location.state?.success ?? '')
 
   const backLink = (
     <Link
@@ -72,8 +68,6 @@ const TicketDetailsPage = () => {
   return (
     <div className="space-y-6">
       {backLink}
-
-      {successMessage ? <Alert tone="success">{successMessage}</Alert> : null}
 
       <article className="max-w-4xl rounded-2xl border border-[#EADFC8] bg-white p-5 shadow-[0_18px_40px_-34px_rgba(31,27,22,0.45)] sm:p-8">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">

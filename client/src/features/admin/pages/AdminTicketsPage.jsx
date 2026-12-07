@@ -8,12 +8,13 @@ const AdminTicketsPage = () => {
   const {
     tickets,
     summaryTickets,
+    hasSummary,
     isLoading,
     error,
     refetch,
     searchInput,
-    setSearchInput,
-    submitSearch,
+    changeSearch,
+    clearSearch,
     filters,
     changeStatus,
     changePriority,
@@ -22,7 +23,7 @@ const AdminTicketsPage = () => {
   } = useAdminTickets()
 
   const renderContent = () => {
-    if (isLoading) {
+    if (isLoading && tickets.length === 0) {
       return (
         <div className="flex items-center justify-center gap-3 px-6 py-16">
           <Loader2 className="h-5 w-5 animate-spin text-[#1F1B16]" aria-hidden="true" />
@@ -88,7 +89,15 @@ const AdminTicketsPage = () => {
       )
     }
 
-    return <AdminTicketTable tickets={tickets} />
+    // Keep the current results visible while a search or filter reloads.
+    return (
+      <div
+        className={`transition-opacity ${isLoading ? 'opacity-60' : ''}`}
+        aria-busy={isLoading}
+      >
+        <AdminTicketTable tickets={tickets} />
+      </div>
+    )
   }
 
   return (
@@ -102,13 +111,17 @@ const AdminTicketsPage = () => {
         </p>
       </div>
 
-      <TicketSummaryCards tickets={summaryTickets} />
+      <TicketSummaryCards
+        tickets={summaryTickets}
+        isLoading={!hasSummary && isLoading}
+        isUnavailable={!hasSummary && Boolean(error)}
+      />
 
       <section className="overflow-hidden rounded-2xl border border-[#EADFC8] bg-white shadow-[0_18px_40px_-34px_rgba(31,27,22,0.45)]">
         <AdminTicketFilters
           search={searchInput}
-          onSearchChange={setSearchInput}
-          onSearchSubmit={submitSearch}
+          onSearchChange={changeSearch}
+          onClearSearch={clearSearch}
           status={filters.status}
           onStatusChange={changeStatus}
           priority={filters.priority}

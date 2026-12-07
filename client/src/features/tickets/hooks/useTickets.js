@@ -4,6 +4,7 @@ import { getApiErrorMessage } from '../ticket.helpers.js'
 
 export const useTickets = () => {
   const [tickets, setTickets] = useState([])
+  const [hasLoaded, setHasLoaded] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
   const latestRequestRef = useRef(0)
@@ -19,6 +20,7 @@ export const useTickets = () => {
         }
 
         setTickets(data.tickets ?? [])
+        setHasLoaded(true)
         setError('')
       })
       .catch((requestError) => {
@@ -58,5 +60,5 @@ export const useTickets = () => {
     )
   }, [])
 
-  return { tickets, isLoading, error, refetch, removeTicketFromList }
+  return { tickets, isLoading, error, hasLoaded, refetch, removeTicketFromList }
 }

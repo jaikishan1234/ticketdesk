@@ -1,4 +1,5 @@
 import { Link, useNavigate, useParams } from 'react-router-dom'
+import toast from 'react-hot-toast'
 import { ArrowLeft, Loader2 } from 'lucide-react'
 import TicketForm from '../components/TicketForm.jsx'
 import { useTicket } from '../hooks/useTicket.js'
@@ -12,10 +13,8 @@ const EditTicketPage = () => {
 
   const handleUpdate = async (values) => {
     await update(id, values)
-    navigate(`/tickets/${id}`, {
-      replace: true,
-      state: { success: 'Ticket updated successfully.' },
-    })
+    toast.success('Ticket updated successfully.')
+    navigate(`/tickets/${id}`, { replace: true })
   }
 
   if (isLoading) {

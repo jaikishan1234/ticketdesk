@@ -1,8 +1,33 @@
 import { useEffect, useRef, useState } from 'react'
 import { BrowserRouter } from 'react-router-dom'
+import { Toaster } from 'react-hot-toast'
 import { AlertCircle, Loader2 } from 'lucide-react'
 import { AppRoutes } from './app.routes.jsx'
 import { useAuth } from '../features/auth/hooks/useAuth.js'
+
+const TOAST_OPTIONS = {
+  duration: 3000,
+  style: {
+    maxWidth: 'min(22rem, calc(100vw - 2rem))',
+    background: '#FFFFFF',
+    color: '#1F1B16',
+    border: '1px solid #EADFC8',
+    borderRadius: '0.85rem',
+    boxShadow: '0 18px 40px -30px rgba(31, 27, 22, 0.5)',
+    fontSize: '0.875rem',
+    fontWeight: 600,
+    lineHeight: 1.4,
+    padding: '0.7rem 0.9rem',
+  },
+  success: {
+    duration: 3000,
+    iconTheme: { primary: '#067647', secondary: '#ECFDF3' },
+  },
+  error: {
+    duration: 4000,
+    iconTheme: { primary: '#B42318', secondary: '#FEF3F2' },
+  },
+}
 
 const getInitializationMessage = (error) => {
   if (error?.response) {
@@ -97,6 +122,7 @@ function App() {
 
   return (
     <BrowserRouter>
+      <Toaster position="bottom-right" toastOptions={TOAST_OPTIONS} />
       <AppRoutes />
     </BrowserRouter>
   )

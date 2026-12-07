@@ -1,4 +1,5 @@
 import { Link, useNavigate } from 'react-router-dom'
+import toast from 'react-hot-toast'
 import { ArrowLeft } from 'lucide-react'
 import TicketForm from '../components/TicketForm.jsx'
 import { useTicketMutations } from '../hooks/useTicketMutations.js'
@@ -9,10 +10,8 @@ const CreateTicketPage = () => {
 
   const handleCreate = async (values) => {
     await create(values)
-    navigate('/tickets', {
-      replace: true,
-      state: { success: 'Ticket created successfully.' },
-    })
+    toast.success('Ticket created successfully.')
+    navigate('/tickets', { replace: true })
   }
 
   return (

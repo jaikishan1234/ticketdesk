@@ -1,7 +1,7 @@
 import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
+import toast from 'react-hot-toast'
 import { Loader2 } from 'lucide-react'
-import Alert from '../../../shared/components/Alert.jsx'
 
 const PRIORITIES = ['Low', 'Medium', 'High']
 const EDITABLE_FIELDS = ['title', 'description', 'priority']
@@ -60,7 +60,6 @@ const TicketForm = ({
     priority: initialValues.priority ?? '',
   })
   const [errors, setErrors] = useState({})
-  const [apiError, setApiError] = useState('')
   const submittingRef = useRef(false)
 
   const handleChange = (event) => {
@@ -68,7 +67,6 @@ const TicketForm = ({
 
     setForm((current) => ({ ...current, [name]: value }))
     setErrors((current) => ({ ...current, [name]: undefined }))
-    setApiError('')
   }
 
   const handleSubmit = async (event) => {
@@ -80,7 +78,6 @@ const TicketForm = ({
 
     const nextErrors = validate(form)
     setErrors(nextErrors)
-    setApiError('')
 
     if (Object.keys(nextErrors).length > 0) {
       return
@@ -100,7 +97,7 @@ const TicketForm = ({
       if (data?.errors?.length) {
         setErrors(getFieldErrors(data.errors))
       } else {
-        setApiError(data?.message || 'We could not save your ticket. Please try again.')
+        toast.error(data?.message || 'We could not save your ticket. Please try again.')
       }
     } finally {
       submittingRef.current = false
@@ -109,8 +106,6 @@ const TicketForm = ({
 
   return (
     <form className="space-y-5" onSubmit={handleSubmit} aria-busy={isSubmitting} noValidate>
-      {apiError ? <Alert tone="error">{apiError}</Alert> : null}
-
       <div>
         <label htmlFor="title" className="block text-sm font-semibold text-[#3F3A32]">
           Title

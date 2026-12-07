@@ -3,14 +3,19 @@ import { getAllTickets } from '../services/admin.service.js'
 import { getApiErrorMessage } from '../../tickets/ticket.helpers.js'
 
 const EMPTY_FILTERS = { search: '', status: '', priority: '' }
+const SEARCH_DEBOUNCE_MS = 400
 
 export const useAdminTickets = () => {
   const [searchInput, setSearchInput] = useState('')
   const [filters, setFilters] = useState(EMPTY_FILTERS)
   const [tickets, setTickets] = useState([])
   const [summaryTickets, setSummaryTickets] = useState([])
+  const [hasSummary, setHasSummary] = useState(false)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
+
+  const filtersRef = useRef(EMPTY_FILTERS)
+  const searchTimerRef = useRef(null)
   const latestRequestRef = useRef(0)
 
   const { search, status, priority } = filters
@@ -32,6 +37,7 @@ export const useAdminTickets = () => {
         // show filtered counts and no extra request is needed on page load.
         if (!query.search && !query.status && !query.priority) {
           setSummaryTickets(ticketList)
+          setHasSummary(true)
         }
 
         setError('')
@@ -53,60 +59,111 @@ export const useAdminTickets = () => {
   }, [])
 
   useEffect(() => {
-    loadTickets({ search, status, priority })
+    loadTickets(filters)
 
     return () => {
       latestRequestRef.current += 1
     }
-  }, [loadTickets, search, status, priority])
+  }, [loadTickets, filters])
+
+  useEffect(() => {
+    return () => {
+      if (searchTimerRef.current) {
+        clearTimeout(searchTimerRef.current)
+      }
+    }
+  }, [])
 
   const applyFilters = (nextFilters) => {
+    const current = filtersRef.current
     const isUnchanged =
-      nextFilters.search === search &&
-      nextFilters.status === status &&
-      nextFilters.priority === priority
+      nextFilters.search === current.search &&
+      nextFilters.status === current.status &&
+      nextFilters.priority === current.priority
 
     if (isUnchanged) {
       return
     }
 
+    filtersRef.current = nextFilters
     setIsLoading(true)
     setFilters(nextFilters)
   }
 
-  const submitSearch = (event) => {
-    event.preventDefault()
-    applyFilters({ search: searchInput.trim(), status, priority })
+  const cancelPendingSearch = () => {
+    if (searchTimerRef.current) {
+      clearTimeout(searchTimerRef.current)
+      searchTimerRef.current = null
+    }
+  }
+
+  const changeSearch = (value) => {
+    setSearchInput(value)
+
+    const trimmedValue = value.trim()
+    const currentFilters = filtersRef.current
+
+    cancelPendingSearch()
+
+    if (trimmedValue === currentFilters.search) {
+      return
+    }
+
+    // Clearing the input restores results right away; typing is debounced.
+    if (!trimmedValue) {
+      applyFilters({ ...currentFilters, search: '' })
+      return
+    }
+
+    searchTimerRef.current = setTimeout(() => {
+      searchTimerRef.current = null
+      applyFilters({ ...filtersRef.current, search: trimmedValue })
+    }, SEARCH_DEBOUNCE_MS)
+  }
+
+  const clearSearch = () => {
+    cancelPendingSearch()
+    setSearchInput('')
+    applyFilters({ ...filtersRef.current, search: '' })
   }
 
   const changeStatus = (value) => {
-    applyFilters({ search: searchInput.trim(), status: value, priority })
+    cancelPendingSearch()
+    applyFilters({ ...filtersRef.current, search: searchInput.trim(), status: value })
   }
 
   const changePriority = (value) => {
-    applyFilters({ search: searchInput.trim(), status, priority: value })
+    cancelPendingSearch()
+    applyFilters({ ...filtersRef.current, search: searchInput.trim(), priority: value })
   }
 
   const clearFilters = () => {
+    cancelPendingSearch()
     setSearchInput('')
     applyFilters(EMPTY_FILTERS)
   }
 
   const refetch = useCallback(() => {
+    if (searchTimerRef.current) {
+      clearTimeout(searchTimerRef.current)
+      searchTimerRef.current = null
+    }
+
     setIsLoading(true)
 
-    return loadTickets({ search, status, priority })
-  }, [loadTickets, search, status, priority])
+    return loadTickets(filtersRef.current)
+  }, [loadTickets])
 
   return {
     tickets,
     summaryTickets,
+    hasSummary,
     isLoading,
     error,
     refetch,
     searchInput,
-    setSearchInput,
-    submitSearch,
+    changeSearch,
+    clearSearch,
     filters,
     changeStatus,
     changePriority,

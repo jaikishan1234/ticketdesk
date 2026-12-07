@@ -1,6 +1,6 @@
 import { useState } from 'react'
+import toast from 'react-hot-toast'
 import { Loader2 } from 'lucide-react'
-import Alert from '../../../shared/components/Alert.jsx'
 import TicketStatusBadge from '../../tickets/components/TicketStatusBadge.jsx'
 import { getApiErrorMessage } from '../../tickets/ticket.helpers.js'
 import { useTicketStatusUpdate } from '../hooks/useTicketStatusUpdate.js'
@@ -10,32 +10,25 @@ const STATUS_OPTIONS = ['Open', 'In Progress', 'Resolved']
 const TicketStatusPanel = ({ ticket, onUpdated }) => {
   const { updateStatus, isUpdating } = useTicketStatusUpdate()
   const [selectedStatus, setSelectedStatus] = useState(ticket.status)
-  const [successMessage, setSuccessMessage] = useState('')
-  const [errorMessage, setErrorMessage] = useState('')
 
   const isUnchanged = selectedStatus === ticket.status
-
-  const handleChange = (event) => {
-    setSelectedStatus(event.target.value)
-    setSuccessMessage('')
-    setErrorMessage('')
-  }
 
   const handleSubmit = async (event) => {
     event.preventDefault()
 
-    setSuccessMessage('')
-    setErrorMessage('')
+    if (isUpdating || isUnchanged) {
+      return
+    }
 
     try {
       const response = await updateStatus(ticket._id, selectedStatus)
-      setSuccessMessage('Ticket status updated successfully.')
+      toast.success('Ticket status updated successfully.')
 
       if (response.ticket) {
         onUpdated(response.ticket)
       }
     } catch (requestError) {
-      setErrorMessage(
+      toast.error(
         getApiErrorMessage(
           requestError,
           'We could not update the ticket status. Please try again.',
@@ -63,7 +56,7 @@ const TicketStatusPanel = ({ ticket, onUpdated }) => {
           <select
             id="admin-ticket-status"
             value={selectedStatus}
-            onChange={handleChange}
+            onChange={(event) => setSelectedStatus(event.target.value)}
             disabled={isUpdating}
             className="mt-2 h-11 w-full rounded-xl border border-[#DDD3BF] bg-white px-3 text-sm font-medium text-[#1F1B16] outline-none transition focus:border-[#1F1B16] focus:ring-2 focus:ring-[#FFC93C]/70 disabled:cursor-not-allowed disabled:opacity-60"
           >
@@ -90,18 +83,6 @@ const TicketStatusPanel = ({ ticket, onUpdated }) => {
           )}
         </button>
       </form>
-
-      {successMessage ? (
-        <div className="mt-4">
-          <Alert tone="success">{successMessage}</Alert>
-        </div>
-      ) : null}
-
-      {errorMessage ? (
-        <div className="mt-4">
-          <Alert tone="error">{errorMessage}</Alert>
-        </div>
-      ) : null}
 
       <p className="mt-4 text-xs leading-relaxed text-[#8C8577]">
         Administrators can only change the status. Title, description, priority and timestamps

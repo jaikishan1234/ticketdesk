@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { Link, useLocation } from 'react-router-dom'
+import { Link } from 'react-router-dom'
+import toast from 'react-hot-toast'
 import { Loader2, Plus, Ticket as TicketIcon } from 'lucide-react'
-import Alert from '../../../shared/components/Alert.jsx'
 import ConfirmDialog from '../../../shared/components/ConfirmDialog.jsx'
 import TicketSummaryCards from '../components/TicketSummaryCards.jsx'
 import TicketTable from '../components/TicketTable.jsx'
@@ -10,11 +10,9 @@ import { useTicketMutations } from '../hooks/useTicketMutations.js'
 import { getApiErrorMessage } from '../ticket.helpers.js'
 
 const TicketsPage = () => {
-  const { tickets, isLoading, error, refetch, removeTicketFromList } = useTickets()
+  const { tickets, isLoading, error, refetch, removeTicketFromList, hasLoaded } = useTickets()
   const { remove, isDeleting } = useTicketMutations()
-  const location = useLocation()
 
-  const [successMessage, setSuccessMessage] = useState(location.state?.success ?? '')
   const [ticketToDelete, setTicketToDelete] = useState(null)
   const [deleteError, setDeleteError] = useState('')
 
@@ -43,7 +41,7 @@ const TicketsPage = () => {
       await remove(ticketToDelete._id)
       removeTicketFromList(ticketToDelete._id)
       setTicketToDelete(null)
-      setSuccessMessage('Ticket deleted successfully.')
+      toast.success('Ticket deleted successfully.')
     } catch (requestError) {
       setDeleteError(
         getApiErrorMessage(requestError, 'We could not delete this ticket. Please try again.'),
@@ -74,9 +72,11 @@ const TicketsPage = () => {
         </Link>
       </div>
 
-      {successMessage ? <Alert tone="success">{successMessage}</Alert> : null}
-
-      <TicketSummaryCards tickets={tickets} />
+      <TicketSummaryCards
+        tickets={tickets}
+        isLoading={isLoading && !hasLoaded}
+        isUnavailable={Boolean(error) && !hasLoaded}
+      />
 
       <section className="overflow-hidden rounded-2xl border border-[#EADFC8] bg-white shadow-[0_18px_40px_-34px_rgba(31,27,22,0.45)]">
         {isLoading ? (
