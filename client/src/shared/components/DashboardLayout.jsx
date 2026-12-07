@@ -31,6 +31,10 @@ const getPageTitle = (pathname) => {
     return 'All Tickets'
   }
 
+  if (pathname.startsWith('/admin/tickets/')) {
+    return 'Ticket Details'
+  }
+
   return 'Dashboard'
 }
 

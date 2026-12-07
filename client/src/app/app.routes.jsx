@@ -5,6 +5,7 @@ import { getRoleHomePath } from '../features/auth/auth.redirects.js'
 import { useAuth } from '../features/auth/hooks/useAuth.js'
 import LoginPage from '../features/auth/pages/LoginPage.jsx'
 import RegisterPage from '../features/auth/pages/RegisterPage.jsx'
+import AdminTicketDetailsPage from '../features/admin/pages/AdminTicketDetailsPage.jsx'
 import AdminTicketsPage from '../features/admin/pages/AdminTicketsPage.jsx'
 import CreateTicketPage from '../features/tickets/pages/CreateTicketPage.jsx'
 import EditTicketPage from '../features/tickets/pages/EditTicketPage.jsx'
@@ -44,6 +45,7 @@ export const AppRoutes = () => (
     <Route element={<ProtectedRoute role="admin" />}>
       <Route element={<DashboardLayout />}>
         <Route path="/admin/tickets" element={<AdminTicketsPage />} />
+        <Route path="/admin/tickets/:id" element={<AdminTicketDetailsPage />} />
       </Route>
     </Route>
 
