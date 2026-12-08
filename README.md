@@ -85,7 +85,7 @@ ticketdesk/
 │   │   ├── middleware/           # Authentication, validation, and error handling
 │   │   ├── models/               # User and Ticket Mongoose models
 │   │   ├── routes/               # Auth, ticket, and admin routers
-│   │   ├── scripts/              # Administrator seed script
+│   │   ├── scripts/              # Administrator and demo data seed scripts
 │   │   ├── validators/           # express-validator chains
 │   │   ├── app.js                # Express app and global middleware
 │   │   └── server.js             # Connects to MongoDB, then starts the server
@@ -189,7 +189,17 @@ npm run seed:admin
 
 The script connects to the configured database and creates one account with the `admin` role. Re-running it is safe: if the administrator already exists it skips creation, and if a regular user already owns the email it stops without changing anything.
 
-### 7. Start the backend
+### 7. Seed demo data (optional)
+
+To populate the database with three fictional regular users and 15 sample tickets, run the demo seed script from the `server` directory:
+
+```powershell
+npm run seed:demo
+```
+
+This is optional and intended for demonstration databases only. Re-running it is safe: existing demo accounts and sample tickets are detected and skipped, never duplicated or overwritten. See [Demo accounts](#demo-accounts) for the account details.
+
+### 8. Start the backend
 
 From the `server` directory:
 
@@ -199,7 +209,7 @@ npm run dev
 
 The API starts on `http://localhost:5000`. Confirm it with `http://localhost:5000/api/health`. (`npm start` runs the server without nodemon.)
 
-### 8. Start the frontend
+### 9. Start the frontend
 
 Open a second PowerShell terminal and run:
 
@@ -212,7 +222,7 @@ npm run dev
 
 `client/.env` should contain `VITE_API_URL=http://localhost:5000/api`. The value must include the `/api` suffix.
 
-### 9. Open the application
+### 10. Open the application
 
 Visit `http://localhost:5173`, register a regular account, or sign in with the administrator account created in step 6.
 
@@ -356,12 +366,39 @@ All endpoints require an authenticated administrator.
 
 ## Demo accounts
 
-No credentials are committed to this repository.
+No real credentials are committed to this repository. The three accounts below are fictional and must only be used for local demonstrations.
 
-- **Regular user** — open `http://localhost:5173/register` and create an account. Registration always produces the `user` role.
-- **Administrator** — set `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` in `server/.env` and run `npm run seed:admin` from the `server` directory. Sign in through the same login page.
+### Sample demo accounts
 
-Specific demo credentials and sample tickets will be finalized with the submission package.
+Run `npm run seed:demo` from the `server` directory to create these regular users:
+
+| Name | Email | Password |
+| --- | --- | --- |
+| Alex Morgan | `alex@ticketdesk.example` | `TicketDesk@Demo123` |
+| Sarah Chen | `sarah@ticketdesk.example` | `TicketDesk@Demo123` |
+| James Wilson | `james@ticketdesk.example` | `TicketDesk@Demo123` |
+
+`TicketDesk@Demo123` is a demo-only password and must never be used for real accounts. Sign in through the normal login page.
+
+The same command creates 15 sample tickets, distributed evenly:
+
+| Status | Tickets |
+| --- | --- |
+| Open | 5 |
+| In Progress | 5 |
+| Resolved | 5 |
+
+Priorities are balanced as well: 5 Low, 5 Medium, and 5 High. The tickets cover realistic scenarios such as login problems, notification issues, dashboard errors, profile settings, billing questions, and interface problems, and every ticket belongs to one of the demo users.
+
+The demo seed is safe to run multiple times. Accounts are matched by email and tickets by creator and title; existing records are skipped rather than duplicated or overwritten. The script never creates administrators and never changes existing users or tickets. It is intended for demonstration databases, not for databases that hold real user data.
+
+### Administrator account
+
+Administrators are created only with the existing seed command. Set `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` in `server/.env`, then run `npm run seed:admin` from the `server` directory and sign in through the same login page.
+
+### Regular accounts
+
+You can also register a new account at `http://localhost:5173/register`; registration always produces the `user` role.
 
 ## Testing and verification
 
