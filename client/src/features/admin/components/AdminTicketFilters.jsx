@@ -14,7 +14,7 @@ const AdminTicketFilters = ({
   hasFilters,
   onClear,
 }) => (
-  <div className="border-b border-[#EADFC8] px-4 py-4 sm:px-5">
+  <div className="border-b border-[#EADFC8] px-4 py-4 sm:px-5 lg:py-3">
     <div className="flex flex-col gap-3 lg:flex-row lg:items-center">
       <div role="search" className="relative flex-1">
         <label htmlFor="admin-ticket-search" className="sr-only">

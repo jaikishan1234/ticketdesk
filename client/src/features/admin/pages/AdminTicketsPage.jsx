@@ -1,6 +1,8 @@
+import { useState } from 'react'
 import { Loader2, SearchX, Ticket as TicketIcon } from 'lucide-react'
 import AdminTicketFilters from '../components/AdminTicketFilters.jsx'
 import AdminTicketTable from '../components/AdminTicketTable.jsx'
+import Pagination, { TICKETS_PER_PAGE } from '../../../shared/components/Pagination.jsx'
 import TicketSummaryCards from '../../tickets/components/TicketSummaryCards.jsx'
 import { useAdminTickets } from '../hooks/useAdminTickets.js'
 
@@ -21,6 +23,20 @@ const AdminTicketsPage = () => {
     clearFilters,
     hasFilters,
   } = useAdminTickets()
+
+  const [pagination, setPagination] = useState({ filters, page: 1 })
+
+  // The page belongs to the filter set it was chosen under, so any applied
+  // search or filter change (including clearing them) starts again at page 1.
+  const page = pagination.filters === filters ? pagination.page : 1
+  const setPage = (nextPage) => setPagination({ filters, page: nextPage })
+
+  const totalPages = Math.max(1, Math.ceil(tickets.length / TICKETS_PER_PAGE))
+  const currentPage = Math.min(page, totalPages)
+  const paginatedTickets = tickets.slice(
+    (currentPage - 1) * TICKETS_PER_PAGE,
+    currentPage * TICKETS_PER_PAGE,
+  )
 
   const renderContent = () => {
     if (isLoading && tickets.length === 0) {
@@ -95,13 +111,18 @@ const AdminTicketsPage = () => {
         className={`transition-opacity ${isLoading ? 'opacity-60' : ''}`}
         aria-busy={isLoading}
       >
-        <AdminTicketTable tickets={tickets} />
+        <AdminTicketTable tickets={paginatedTickets} />
+        <Pagination
+          page={currentPage}
+          totalItems={tickets.length}
+          onPageChange={setPage}
+        />
       </div>
     )
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 lg:space-y-4">
       <div>
         <h1 className="text-2xl font-extrabold tracking-tight text-[#1F1B16] sm:text-3xl">
           All Tickets

@@ -18,6 +18,7 @@ TicketDesk supports two roles:
 - Register a new account, sign in, and sign out.
 - Create a ticket with a title, description, and priority (`Low`, `Medium`, `High`).
 - View a personal ticket list with summary counts for total, open, in-progress, and resolved tickets.
+- Page through the ticket list five tickets at a time; summary counts always cover every ticket.
 - Open a ticket detail page showing status, priority, description, and timestamps.
 - Edit or delete a ticket only while its status is `Open`.
 - Track ticket status changes made by an administrator.
@@ -31,6 +32,7 @@ TicketDesk supports two roles:
 - Search tickets by title (case-insensitive substring match, with debounced input).
 - Filter tickets by status and by priority.
 - Combine search text with status and priority filters.
+- Page through matching tickets five at a time; changing or clearing search and filters returns to the first page.
 - Update a ticket's status to `Open`, `In Progress`, or `Resolved`.
 
 ### General
@@ -424,7 +426,7 @@ No automated test suite is configured in either project, so no automated coverag
 
 All required assignment functionality is implemented. The following are optional enhancements or deployment considerations, not missing mandatory features:
 
-- Ticket lists are not paginated; all matching tickets are returned in one response, which is fine for small datasets but not for large ones.
+- Pagination is client-side only: both dashboards display five tickets per page, but the API still returns every matching ticket in a single response. This keeps the interaction simple and is fine for small datasets; server-side pagination would be the next improvement for large ticket volumes.
 - There are no ticket comments, attachments, or activity history.
 - There is no automated test suite (unit, integration, or end-to-end).
 - When the authentication cookie expires while the app is open, the interface shows request errors until the page is reloaded and the user signs in again; there is no automatic session-expiry redirect.

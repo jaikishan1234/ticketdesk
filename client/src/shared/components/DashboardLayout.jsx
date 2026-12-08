@@ -97,11 +97,11 @@ const DashboardLayout = () => {
 
       <aside
         id="dashboard-sidebar"
-        className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col bg-[#1F1B16] transition-transform duration-200 ease-out lg:static lg:z-auto lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-72 flex-col bg-[#1F1B16] transition-transform duration-200 ease-out lg:sticky lg:inset-y-auto lg:top-0 lg:z-auto lg:h-screen lg:translate-x-0 ${
           isSidebarOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >
-        <div className="flex items-center justify-between gap-3 px-5 pb-4 pt-6">
+        <div className="flex shrink-0 items-center justify-between gap-3 px-5 pb-4 pt-6">
           <Link
             to={homePath}
             onClick={closeSidebar}
@@ -122,7 +122,7 @@ const DashboardLayout = () => {
           </button>
         </div>
 
-        <nav aria-label="Dashboard" className="flex-1 overflow-y-auto px-3 py-4">
+        <nav aria-label="Dashboard" className="min-h-0 flex-1 overflow-y-auto px-3 py-4">
           <p className="px-3 pb-2 text-[11px] font-bold uppercase tracking-[0.18em] text-[#8C8577]">
             Workspace
           </p>
@@ -138,7 +138,7 @@ const DashboardLayout = () => {
           </ul>
         </nav>
 
-        <div className="px-4 py-4">
+        <div className="shrink-0 px-4 py-4">
           <div className="flex items-center gap-3 px-2 pb-3">
             <span
               className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#FFF4DC] text-sm font-bold text-[#1F1B16]"
@@ -205,7 +205,7 @@ const DashboardLayout = () => {
           </div>
         </header>
 
-        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <main className="flex-1 px-4 py-6 sm:px-6 lg:px-8">
           <div className="mx-auto w-full max-w-7xl">
             <Outlet />
           </div>

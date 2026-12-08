@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import toast from 'react-hot-toast'
 import { Loader2, Plus, Ticket as TicketIcon } from 'lucide-react'
 import ConfirmDialog from '../../../shared/components/ConfirmDialog.jsx'
+import Pagination, { TICKETS_PER_PAGE } from '../../../shared/components/Pagination.jsx'
 import TicketSummaryCards from '../components/TicketSummaryCards.jsx'
 import TicketTable from '../components/TicketTable.jsx'
 import { useTickets } from '../hooks/useTickets.js'
@@ -15,6 +16,14 @@ const TicketsPage = () => {
 
   const [ticketToDelete, setTicketToDelete] = useState(null)
   const [deleteError, setDeleteError] = useState('')
+  const [page, setPage] = useState(1)
+
+  const totalPages = Math.max(1, Math.ceil(tickets.length / TICKETS_PER_PAGE))
+  const currentPage = Math.min(page, totalPages)
+  const paginatedTickets = tickets.slice(
+    (currentPage - 1) * TICKETS_PER_PAGE,
+    currentPage * TICKETS_PER_PAGE,
+  )
 
   const handleDeleteRequest = (ticket) => {
     setDeleteError('')
@@ -53,7 +62,7 @@ const TicketsPage = () => {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 lg:space-y-4">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-2xl font-extrabold tracking-tight text-[#1F1B16] sm:text-3xl">
@@ -118,7 +127,14 @@ const TicketsPage = () => {
             </Link>
           </div>
         ) : (
-          <TicketTable tickets={tickets} onDeleteRequest={handleDeleteRequest} />
+          <>
+            <TicketTable tickets={paginatedTickets} onDeleteRequest={handleDeleteRequest} />
+            <Pagination
+              page={currentPage}
+              totalItems={tickets.length}
+              onPageChange={setPage}
+            />
+          </>
         )}
       </section>
 
