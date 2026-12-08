@@ -114,7 +114,7 @@ const AdminTicketsPage = () => {
       <TicketSummaryCards
         tickets={summaryTickets}
         isLoading={!hasSummary && isLoading}
-        isUnavailable={!hasSummary && Boolean(error)}
+        isUnavailable={!hasSummary}
       />
 
       <section className="overflow-hidden rounded-2xl border border-[#EADFC8] bg-white shadow-[0_18px_40px_-34px_rgba(31,27,22,0.45)]">
