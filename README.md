@@ -11,6 +11,25 @@ TicketDesk supports two roles:
 - **User** — the default role for public registrations. Users manage only their own tickets and may edit or delete them while they are still open.
 - **Administrator** — a seeded account that can view every ticket, see who raised it, search and filter the queue, and update ticket statuses. Administrators cannot create or edit tickets on behalf of users.
 
+## Live demo
+
+| Service | URL |
+| --- | --- |
+| Application | https://ticketdesk-seven.vercel.app/ |
+| Backend API | https://ticketdesk-853a.onrender.com/ |
+| API health check | https://ticketdesk-853a.onrender.com/api/health |
+
+The deployment architecture is:
+
+- **Frontend** — React + Vite single-page app hosted on Vercel.
+- **Backend** — Node.js + Express REST API hosted on Render.
+- **Database** — MongoDB Atlas.
+- **Authentication** — JWTs signed by the API and stored in HTTP-only cookies; the token is never stored in browser storage.
+- **API routing** — the production client calls `/api` on its own origin, and `client/vercel.json` rewrites `/api/:path*` to the Render API. Keeping requests same-origin means the auth cookie stays first-party in the browser.
+- **Client-side routing** — `client/vercel.json` also rewrites all other paths to `/index.html`, so React Router routes such as `/tickets/:id` resolve correctly on a direct load or refresh.
+
+Production configuration is supplied through each platform's environment variables; no infrastructure credentials are committed to this repository. The [Deployment](#deployment) section describes the setup in more detail.
+
 ## Features
 
 ### Regular user
@@ -79,6 +98,7 @@ ticketdesk/
 │   ├── eslint.config.js
 │   ├── index.html
 │   ├── package.json
+│   ├── vercel.json
 │   └── vite.config.js
 ├── server/
 │   ├── src/
@@ -368,21 +388,22 @@ All endpoints require an authenticated administrator.
 
 ## Demo accounts
 
-No real credentials are committed to this repository. The three accounts below are fictional and must only be used for local demonstrations.
+The accounts below are fictional demo accounts; they do not correspond to real people.
 
 ### Sample demo accounts
 
-Run `npm run seed:demo` from the `server` directory to create these regular users:
+Run `npm run seed:demo` from the `server` directory to create the three regular users. The administrator account is created separately with `npm run seed:admin`, described below.
 
-| Name | Email | Password |
-| --- | --- | --- |
-| Alex Morgan | `alex@ticketdesk.example` | `TicketDesk@Demo123` |
-| Sarah Chen | `sarah@ticketdesk.example` | `TicketDesk@Demo123` |
-| James Wilson | `james@ticketdesk.example` | `TicketDesk@Demo123` |
+| Name | Email | Password | Role |
+| --- | --- | --- | --- |
+| Alex Morgan | `alex@ticketdesk.example` | `TicketDesk@Demo123` | User |
+| Sarah Chen | `sarah@ticketdesk.example` | `TicketDesk@Demo123` | User |
+| James Wilson | `james@ticketdesk.example` | `TicketDesk@Demo123` | User |
+| Administrator | `admin@ticketdesk.example` | `TicketDesk@Admin123` | Administrator |
 
-`TicketDesk@Demo123` is a demo-only password and must never be used for real accounts. Sign in through the normal login page.
+These credentials are intended for demonstration and assignment evaluation only. Sign in through the normal login page, and never reuse these credentials for real accounts or production data.
 
-The same command creates 15 sample tickets, distributed evenly:
+The demo seed command also creates 15 sample tickets, distributed evenly:
 
 | Status | Tickets |
 | --- | --- |
@@ -396,7 +417,7 @@ The demo seed is safe to run multiple times. Accounts are matched by email and t
 
 ### Administrator account
 
-Administrators are created only with the existing seed command. Set `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` in `server/.env`, then run `npm run seed:admin` from the `server` directory and sign in through the same login page.
+Administrators are created only with the existing seed command. Set `ADMIN_NAME`, `ADMIN_EMAIL`, and `ADMIN_PASSWORD` in `server/.env` (for the demo administrator above: `admin@ticketdesk.example` with `TicketDesk@Admin123`), then run `npm run seed:admin` from the `server` directory and sign in through the same login page.
 
 ### Regular accounts
 
@@ -418,6 +439,13 @@ You can also register a new account at `http://localhost:5173/register`; registr
 
 The final verification after the last code changes was static audit, lint, build, and syntax checking; no fresh full end-to-end regression run was performed.
 
+**Live deployment check**
+
+- `https://ticketdesk-853a.onrender.com/api/health` returned `200` with `{"success":true,"message":"TicketDesk API is running"}`.
+- `https://ticketdesk-seven.vercel.app/` and the deep link `https://ticketdesk-seven.vercel.app/tickets` both returned the built HTML, confirming the React Router fallback.
+- `https://ticketdesk-seven.vercel.app/api/health` returned the same JSON response, confirming the same-origin rewrite to the Render API.
+- Authenticated workflows on the live site were not re-run as part of this check.
+
 **Automated tests**
 
 No automated test suite is configured in either project, so no automated coverage is claimed. Verification consists of the manual testing performed during development plus the final lint, build, syntax, and audit checks.
@@ -426,24 +454,38 @@ No automated test suite is configured in either project, so no automated coverag
 
 All required assignment functionality is implemented. The following are optional enhancements or deployment considerations, not missing mandatory features:
 
-- Pagination is client-side only: both dashboards display five tickets per page, but the API still returns every matching ticket in a single response. This keeps the interaction simple and is fine for small datasets; server-side pagination would be the next improvement for large ticket volumes.
+- Pagination is client-side only: both dashboards display five tickets per page, but the API returns every matching ticket in a single response. This keeps the interaction simple and suits small datasets; server-side pagination would be the next improvement for large ticket volumes. Summary counts always cover all tickets.
 - There are no ticket comments, attachments, or activity history.
-- There is no automated test suite (unit, integration, or end-to-end).
-- When the authentication cookie expires while the app is open, the interface shows request errors until the page is reloaded and the user signs in again; there is no automatic session-expiry redirect.
-- If the frontend and API are hosted on different sites in production, the cookie `SameSite`/`Secure` settings and `CLIENT_URL` CORS origin must be configured for that cross-site setup. The current defaults target local development and same-site hosting.
-- Login and registration rate limiting is in-memory and per process; a multi-instance deployment would need shared storage for limits.
+- There is no automated test suite (unit, integration, or end-to-end); verification consists of manual testing plus the lint, build, syntax, and audit checks described above.
+- When the authentication cookie expires while the app is open, requests fail and the interface shows errors until the page is reloaded and the user signs in again; there is no automatic session-expiry redirect or refresh-token flow.
+- The backend runs on a Render free instance that sleeps after inactivity, so the first request after an idle period can take noticeably longer while the service wakes. This affects initial response time only and is not an application defect.
+- Login and registration rate limiting is in-memory and per process; a multi-instance deployment would need shared storage for the limits.
+- The deployed demo uses a shared database, so tickets and accounts created or changed by one demo user are visible to, and can be altered by, other reviewers. The demo data is not isolated per visitor.
+
+Running the application in production with HTTPS and `Secure` cookies does not remove the authentication and rate-limiting limitations above; it only addresses transport security.
 
 ## Screenshots
 
-Screenshots are not included in the repository yet; the planned set covers:
+### User dashboard
 
-- Login and registration pages.
-- User ticket list with summary cards.
-- Create and edit ticket forms.
-- User ticket detail page.
-- Administrator ticket list with search and filters applied.
-- Administrator ticket detail page with the status panel.
-- Mobile layout.
+![User dashboard with summary cards and a paginated ticket list](screenshots/user-dashboard.png)
+
+### Create ticket
+
+![Create ticket form with title, description, and priority fields](screenshots/create-ticket.png)
+
+### Administrator dashboard
+
+![Administrator dashboard with search, status and priority filters, and every ticket](screenshots/admin-dashboard.png)
+
+The remaining screenshots are available in the repository:
+
+- [Login page](screenshots/login.png)
+- [Registration page](screenshots/register.png)
+- [User ticket details](screenshots/user-ticket-details.png)
+- [Edit ticket form](screenshots/edit-ticket.png)
+- [Administrator ticket details](screenshots/admin-ticket-details.png)
+- [Mobile dashboard layout](screenshots/mobile-dashboard.png)
 
 ## AI assistance disclosure
 
@@ -456,12 +498,16 @@ AI-assisted output was reviewed against the project requirements, tested manuall
 
 ## Deployment
 
-TicketDesk is currently intended to run locally with the two-terminal setup described above. No live deployment URL is available yet.
+TicketDesk is deployed as two services backed by a managed database:
 
-When the application is deployed, the main requirements will be:
+| Component | Platform | Notes |
+| --- | --- | --- |
+| Frontend | Vercel | Builds and serves the Vite client from `client/` |
+| Backend | Render | Runs the Express API from `server/` |
+| Database | MongoDB Atlas | Reached through the backend's `MONGODB_URI` |
 
-- Setting all backend environment variables, including a production `JWT_SECRET` and `CLIENT_URL`.
-- Serving the built frontend with an SPA fallback so client-side routes such as `/tickets/:id` resolve to `index.html`.
-- Using HTTPS, since the authentication cookie is `Secure` in production.
-- Deciding whether the frontend and API share a site; cross-site hosting requires adjusting the cookie `SameSite` setting and any related CSRF protection.
-- Allowing the hosting platform to reach the MongoDB cluster and seeding the administrator once.
+- **Vercel** builds the client with `VITE_API_URL=/api`. `client/vercel.json` rewrites `/api/:path*` to `https://ticketdesk-853a.onrender.com/api/:path*`, and every other path to `/index.html` for the React Router fallback. Because the browser only requests the Vercel origin, the authentication cookie remains first-party.
+- **Render** runs the API with `NODE_ENV=production`, so the auth cookie is marked `Secure` and sent over HTTPS. It also needs its own `MONGODB_URI`, `JWT_SECRET`, and `CLIENT_URL` set to the Vercel application origin.
+- **MongoDB Atlas** must allow connections from Render. The administrator and demo accounts are created with the same seed commands used locally (`npm run seed:admin` and `npm run seed:demo`, run from `server/`), pointed at the deployed database through `MONGODB_URI`.
+
+All of these values are configured directly in the hosting dashboards and are not committed to the repository; only the example environment files are tracked. The backend health endpoint in production is https://ticketdesk-853a.onrender.com/api/health.
